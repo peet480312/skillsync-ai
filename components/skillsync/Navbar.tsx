@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
 
@@ -10,7 +11,6 @@ export default function Navbar() {
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
-  const [isAuthReady, setIsAuthReady] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
 
   const navLinks = [
@@ -27,35 +27,52 @@ export default function Navbar() {
   useEffect(() => {
     let isMounted = true;
 
-    async function loadUser() {
-      const {
-        data: { user: signedInUser },
-        error,
-      } = await supabase.auth.getUser();
+    async function syncSession() {
+      try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
 
-      if (!isMounted) {
-        return;
+        if (isMounted) {
+          setUser(session?.user ?? null);
+        }
+      } catch {
+        if (isMounted) {
+          setUser(null);
+        }
       }
-
-      setUser(error ? null : signedInUser);
-      setIsAuthReady(true);
     }
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!isMounted) {
-        return;
+      if (isMounted) {
+        setUser(session?.user ?? null);
       }
-
-      setUser(session?.user ?? null);
-      setIsAuthReady(true);
     });
 
-    loadUser();
+    function handlePageShow() {
+      void syncSession();
+    }
+
+    function handleVisibilityChange() {
+      if (document.visibilityState === "visible") {
+        void syncSession();
+      }
+    }
+
+    window.addEventListener("pageshow", handlePageShow);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    void syncSession();
 
     return () => {
       isMounted = false;
+      window.removeEventListener("pageshow", handlePageShow);
+      document.removeEventListener(
+        "visibilitychange",
+        handleVisibilityChange,
+      );
       subscription.unsubscribe();
     };
   }, []);
@@ -70,14 +87,16 @@ export default function Navbar() {
         throw error;
       }
 
+      setUser(null);
       closeMobileMenu();
-      router.push("/");
+
+      router.replace("/");
       router.refresh();
     } catch (error) {
       window.alert(
         error instanceof Error
           ? error.message
-          : "Unable to sign out. Please try again."
+          : "Unable to sign out. Please try again.",
       );
     } finally {
       setIsSigningOut(false);
@@ -88,7 +107,7 @@ export default function Navbar() {
     <nav className="fixed left-0 right-0 top-0 z-50 border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
-          <a
+          <Link
             href="/"
             className="group flex items-center gap-2"
             onClick={closeMobileMenu}
@@ -102,7 +121,7 @@ export default function Navbar() {
             <span className="text-xl font-bold text-foreground">
               SkillSync <span className="text-primary">AI</span>
             </span>
-          </a>
+          </Link>
 
           <div className="hidden items-center gap-8 md:flex">
             {navLinks.map((link) => (
@@ -117,18 +136,14 @@ export default function Navbar() {
           </div>
 
           <div className="hidden items-center gap-3 md:flex">
-            {!isAuthReady ? (
-              <span className="rounded-xl border border-white/10 bg-white/5 px-5 py-2.5 text-sm font-semibold text-slate-400">
-                Loading...
-              </span>
-            ) : user ? (
+            {user ? (
               <>
-                <a
+                <Link
                   href="/dashboard"
                   className="rounded-xl bg-gradient-to-r from-indigo-500 to-blue-500 px-5 py-2.5 text-sm font-semibold text-white shadow-[0_12px_35px_rgba(99,102,241,0.35)] ring-1 ring-white/10 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_45px_rgba(99,102,241,0.5)]"
                 >
                   Dashboard
-                </a>
+                </Link>
 
                 <button
                   type="button"
@@ -140,12 +155,12 @@ export default function Navbar() {
                 </button>
               </>
             ) : (
-              <a
+              <Link
                 href="/login"
                 className="rounded-xl bg-gradient-to-r from-indigo-500 to-blue-500 px-5 py-2.5 text-sm font-semibold text-white shadow-[0_12px_35px_rgba(99,102,241,0.35)] ring-1 ring-white/10 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_45px_rgba(99,102,241,0.5)]"
               >
                 Sign In / Sign Up
-              </a>
+              </Link>
             )}
           </div>
 
@@ -195,19 +210,15 @@ export default function Navbar() {
                 </a>
               ))}
 
-              {!isAuthReady ? (
-                <span className="rounded-xl border border-white/10 bg-white/5 px-5 py-2.5 text-center text-sm font-semibold text-slate-400">
-                  Loading...
-                </span>
-              ) : user ? (
+              {user ? (
                 <>
-                  <a
+                  <Link
                     href="/dashboard"
                     onClick={closeMobileMenu}
                     className="rounded-xl bg-gradient-to-r from-indigo-500 to-blue-500 px-5 py-2.5 text-center text-sm font-semibold text-white"
                   >
                     Dashboard
-                  </a>
+                  </Link>
 
                   <button
                     type="button"
@@ -219,13 +230,13 @@ export default function Navbar() {
                   </button>
                 </>
               ) : (
-                <a
+                <Link
                   href="/login"
                   onClick={closeMobileMenu}
                   className="rounded-xl bg-gradient-to-r from-indigo-500 to-blue-500 px-5 py-2.5 text-center text-sm font-semibold text-white"
                 >
                   Sign In / Sign Up
-                </a>
+                </Link>
               )}
             </div>
           </div>

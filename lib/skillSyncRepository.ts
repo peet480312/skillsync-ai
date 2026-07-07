@@ -24,13 +24,15 @@ export type AnalysisToSave = {
 
 async function getSignedInUser() {
   const {
-    data: { user },
+    data: { session },
     error,
-  } = await supabase.auth.getUser();
+  } = await supabase.auth.getSession();
 
   if (error) {
     throw error;
   }
+
+  const user = session?.user ?? null;
 
   if (!user) {
     throw new Error("Please sign in before saving data online.");

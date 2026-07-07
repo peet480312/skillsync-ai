@@ -17,7 +17,7 @@ const features = [
     ),
     title: "Skill Analysis",
     description:
-      "Analyze technical skills, soft skills, and project experience to build a clear career profile.",
+      "Select your current technical skills and calculate a weighted match score based on each role's requirements.",
     gradient: "from-indigo-500 to-cyan-400",
   },
   {
@@ -36,9 +36,9 @@ const features = [
         />
       </svg>
     ),
-    title: "Job Matching",
+    title: "Career Matching",
     description:
-      "Compare user skills with job requirements and calculate suitable career matches.",
+      "Compare your selected skills with the requirements for AI Engineer, Frontend Developer, and Data Analyst.",
     gradient: "from-cyan-500 to-blue-500",
   },
   {
@@ -59,7 +59,7 @@ const features = [
     ),
     title: "Skill Gap Insight",
     description:
-      "Identify missing skills for each target role and show what should be improved next.",
+      "Identify missing skills for your target role, including priority level and the score impact of each skill.",
     gradient: "from-blue-500 to-violet-500",
   },
   {
@@ -78,9 +78,9 @@ const features = [
         />
       </svg>
     ),
-    title: "Learning Recommendation",
+    title: "Learning Priority",
     description:
-      "Recommend learning paths, tools, and topics based on the user’s missing skills.",
+      "Get recommendations on which missing skills to improve first, then save your analysis history to Dashboard.",
     gradient: "from-violet-500 to-cyan-400",
   },
 ];
@@ -100,12 +100,12 @@ export default function FeatureSection() {
           </span>
 
           <h2 className="mt-4 text-3xl font-black tracking-tight text-white sm:text-4xl lg:text-5xl">
-            Powerful AI Features
+            Career Matching Features
           </h2>
 
           <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-400 md:text-lg">
-            Core features that turn a simple landing page into a practical
-            AI-powered career matching system for a portfolio project.
+            Practical tools that calculate career matches from your selected skills, identify
+            skill gaps, and save your analysis results online when signed in.
           </p>
         </div>
 

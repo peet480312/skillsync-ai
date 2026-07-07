@@ -1,277 +1,342 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { careerRoles } from "@/data/careerRoles";
+import {
+  calculateWeightedMatch,
+  getMatchStatus,
+  getPriorityLabel,
+} from "@/lib/matchSkills";
+
+type JobMatchPreviewProps = {
+  analysis: {
+    selectedSkills: string[];
+    targetRoleId: string;
+  } | null;
+};
 
 type ActiveTab = "matches" | "gaps";
 
-export default function JobMatchPreview() {
+function getPriorityClassName(priority: "critical" | "important" | "supporting") {
+  if (priority === "critical") {
+    return "border-red-400/25 bg-red-400/10 text-red-300";
+  }
+
+  if (priority === "important") {
+    return "border-amber-400/25 bg-amber-400/10 text-amber-300";
+  }
+
+  return "border-sky-400/25 bg-sky-400/10 text-sky-300";
+}
+
+export default function JobMatchPreview({
+  analysis,
+}: JobMatchPreviewProps) {
   const [activeTab, setActiveTab] = useState<ActiveTab>("matches");
 
-  const jobMatches = [
-    {
-      title: "AI Engineer",
-      company: "TechCorp Inc.",
-      location: "Bangkok, Thailand",
-      match: 86,
-      skills: ["Python", "TensorFlow", "Machine Learning"],
-      salary: "80K - 120K THB",
-    },
-    {
-      title: "Frontend Developer",
-      company: "DigitalHub",
-      location: "Remote",
-      match: 74,
-      skills: ["React", "TypeScript", "Tailwind CSS"],
-      salary: "60K - 90K THB",
-    },
-    {
-      title: "Data Analyst",
-      company: "DataDriven Co.",
-      location: "Chiang Mai, Thailand",
-      match: 68,
-      skills: ["SQL", "Python", "Data Visualization"],
-      salary: "50K - 75K THB",
-    },
-  ];
+  useEffect(() => {
+    setActiveTab("matches");
+  }, [analysis]);
 
-  const skillGaps = [
-    {
-      skill: "Docker",
-      importance: "High",
-      courses: 3,
-      description: "Useful for deploying apps and running projects in containers.",
-    },
-    {
-      skill: "SQL Optimization",
-      importance: "Medium",
-      courses: 2,
-      description: "Helps improve database performance and query efficiency.",
-    },
-    {
-      skill: "Model Deployment",
-      importance: "High",
-      courses: 4,
-      description: "Required for turning machine learning models into real services.",
-    },
-    {
-      skill: "System Design",
-      importance: "Medium",
-      courses: 2,
-      description: "Important for building scalable software and backend systems.",
-    },
-  ];
+  const rankedMatches = useMemo(() => {
+    if (!analysis) {
+      return [];
+    }
+
+    return careerRoles
+      .map((role) => ({
+        role,
+        result: calculateWeightedMatch(role, analysis.selectedSkills),
+      }))
+      .sort(
+        (firstMatch, secondMatch) =>
+          secondMatch.result.percentage - firstMatch.result.percentage,
+      );
+  }, [analysis]);
+
+  const targetRoleMatch = useMemo(() => {
+    if (!analysis) {
+      return null;
+    }
+
+    return rankedMatches.find(
+      (match) => match.role.id === analysis.targetRoleId,
+    );
+  }, [analysis, rankedMatches]);
 
   return (
     <section
       id="preview"
       className="relative overflow-hidden border-b border-white/10 bg-slate-950 px-5 py-20 md:px-8"
     >
-      {/* Background */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(99,102,241,0.16),transparent_32%),radial-gradient(circle_at_20%_80%,rgba(6,182,212,0.1),transparent_28%)]" />
-
-      {/* Decorative Glow */}
-      <div className="absolute left-1/2 top-1/2 h-[700px] w-[700px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-500/10 blur-[150px]" />
-
       <div className="relative z-10 mx-auto max-w-7xl">
-        {/* Section Header */}
-        <div className="mx-auto mb-14 max-w-3xl text-center">
-          <span className="text-sm font-bold uppercase tracking-[0.24em] text-indigo-400">
-            Preview
+        <div className="mx-auto mb-12 max-w-3xl text-center">
+          <span className="text-sm font-bold uppercase tracking-[0.24em] text-cyan-300">
+            Weighted Career Results
           </span>
 
           <h2 className="mt-4 text-3xl font-black tracking-tight text-white sm:text-4xl lg:text-5xl">
-            Job Matching Preview
+            Your Career Matches
           </h2>
 
           <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-400 md:text-lg">
-            A sample dashboard showing how SkillSync AI calculates job matches,
-            highlights missing skills, and recommends what to improve next.
+            Results are calculated from your selected skills and weighted role requirements.
           </p>
         </div>
 
-        {/* Preview Card */}
-        <div className="mx-auto max-w-5xl">
-          <div className="overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] shadow-[0_30px_100px_rgba(15,23,42,0.85)] backdrop-blur-xl">
-            {/* Browser Header */}
-            <div className="border-b border-white/10 bg-black/30 p-4">
-              <div className="flex items-center gap-3">
-                <div className="flex gap-2">
-                  <div className="h-3 w-3 rounded-full bg-red-400" />
-                  <div className="h-3 w-3 rounded-full bg-yellow-400" />
-                  <div className="h-3 w-3 rounded-full bg-green-400" />
-                </div>
+        <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl border border-white/10 bg-black/30 shadow-[0_30px_100px_rgba(15,23,42,0.7)] backdrop-blur-xl">
+          <div className="flex border-b border-white/10">
+            <button
+              type="button"
+              onClick={() => setActiveTab("matches")}
+              className={`flex-1 px-4 py-5 text-sm font-bold transition-colors sm:text-base ${activeTab === "matches"
+                  ? "border-b-2 border-cyan-400 bg-cyan-400/10 text-cyan-300"
+                  : "text-slate-500 hover:bg-white/[0.03] hover:text-slate-300"
+                }`}
+            >
+              Career Matches
+            </button>
 
-                <div className="flex flex-1 justify-center">
-                  <div className="rounded-lg border border-white/10 bg-slate-950/70 px-4 py-1 text-xs text-slate-500">
-                    skillsync.ai/dashboard
-                  </div>
-                </div>
+            <button
+              type="button"
+              onClick={() => setActiveTab("gaps")}
+              className={`flex-1 px-4 py-5 text-sm font-bold transition-colors sm:text-base ${activeTab === "gaps"
+                  ? "border-b-2 border-cyan-400 bg-cyan-400/10 text-cyan-300"
+                  : "text-slate-500 hover:bg-white/[0.03] hover:text-slate-300"
+                }`}
+            >
+              Skill Gaps
+            </button>
+          </div>
+
+          {!analysis ? (
+            <div className="px-6 py-16 text-center md:px-10">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-400 text-xl font-black text-white shadow-[0_15px_35px_rgba(34,211,238,0.2)]">
+                AI
               </div>
-            </div>
 
-            {/* Tabs */}
-            <div className="grid grid-cols-2 border-b border-white/10">
-              <button
-                type="button"
-                onClick={() => setActiveTab("matches")}
-                className={`py-4 text-sm font-semibold transition-all duration-300 ${
-                  activeTab === "matches"
-                    ? "border-b-2 border-cyan-400 bg-cyan-400/10 text-cyan-300"
-                    : "text-slate-500 hover:bg-white/[0.03] hover:text-white"
-                }`}
+              <h3 className="mt-6 text-2xl font-bold text-white">
+                Start Your Real Analysis
+              </h3>
+
+              <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-slate-500">
+                เลือก Skills และ Target Role จากด้านบน จากนั้นกด Analyze My
+                Skills เพื่อดูคะแนน Career Match จริงของคุณ
+              </p>
+
+              <a
+                href="#skill-form"
+                className="mt-7 inline-flex items-center justify-center rounded-2xl border border-cyan-400/25 bg-cyan-400/10 px-6 py-3 text-sm font-bold text-cyan-300 transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/60 hover:bg-cyan-400/15"
               >
-                Job Matches
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab("gaps")}
-                className={`py-4 text-sm font-semibold transition-all duration-300 ${
-                  activeTab === "gaps"
-                    ? "border-b-2 border-indigo-400 bg-indigo-400/10 text-indigo-300"
-                    : "text-slate-500 hover:bg-white/[0.03] hover:text-white"
-                }`}
-              >
-                Skill Gaps
-              </button>
+                Analyze Your Skills →
+              </a>
             </div>
+          ) : activeTab === "matches" ? (
+            <div className="space-y-5 p-5 md:p-7">
+              <div className="rounded-2xl border border-emerald-400/20 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-300">
+                วิเคราะห์จาก {analysis.selectedSkills.length} Skills ที่คุณเลือก
+                และเรียง Career Match จากคะแนนสูงสุด
+              </div>
 
-            {/* Content */}
-            <div className="p-5 md:p-6">
-              {activeTab === "matches" ? (
-                <div className="space-y-4">
-                  {jobMatches.map((job) => (
-                    <div
-                      key={job.title}
-                      className="group rounded-2xl border border-white/10 bg-slate-950/60 p-5 transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/40 hover:bg-cyan-400/[0.04]"
-                    >
-                      <div className="mb-4 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-                        <div>
-                          <h4 className="text-xl font-bold text-white transition-colors duration-300 group-hover:text-cyan-300">
-                            {job.title}
-                          </h4>
-
-                          <p className="mt-1 text-sm text-slate-500">
-                            {job.company} • {job.location}
-                          </p>
-                        </div>
-
-                        <div className="text-left md:text-right">
-                          <div className="text-3xl font-black text-cyan-300">
-                            {job.match}%
-                          </div>
-                          <div className="text-xs text-slate-500">Match</div>
-                        </div>
-                      </div>
-
-                      {/* Progress Bar */}
-                      <div className="mb-4 h-2.5 w-full overflow-hidden rounded-full bg-black/60">
-                        <div
-                          className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-cyan-400 transition-all duration-700"
-                          style={{ width: `${job.match}%` }}
-                        />
-                      </div>
-
-                      {/* Skills & Salary */}
-                      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                        <div className="flex flex-wrap gap-2">
-                          {job.skills.map((skill) => (
-                            <span
-                              key={skill}
-                              className="rounded-full bg-indigo-500/15 px-3 py-1 text-xs font-medium text-indigo-300 ring-1 ring-indigo-400/10"
-                            >
-                              {skill}
-                            </span>
-                          ))}
-                        </div>
-
-                        <span className="text-sm font-semibold text-slate-400">
-                          {job.salary}
+              {rankedMatches.map(({ role, result }, index) => (
+                <article
+                  key={role.id}
+                  className="rounded-3xl border border-white/10 bg-slate-950/70 p-5 transition-all duration-300 hover:border-cyan-400/30 md:p-6"
+                >
+                  <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/15 text-sm font-black text-indigo-300">
+                          {index + 1}
                         </span>
+
+                        <h3 className="text-2xl font-bold text-white">
+                          {role.title}
+                        </h3>
+
+                        {role.id === analysis.targetRoleId && (
+                          <span className="rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3 py-1 text-xs font-bold text-cyan-300">
+                            Your Target Role
+                          </span>
+                        )}
+                      </div>
+
+                      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-500">
+                        {role.description}
+                      </p>
+                    </div>
+
+                    <div className="rounded-2xl border border-cyan-400/20 bg-cyan-400/10 px-4 py-3 text-left sm:text-right">
+                      <p className="text-3xl font-black text-cyan-300">
+                        {result.percentage}%
+                      </p>
+
+                      <p className="mt-1 text-xs font-semibold text-slate-400">
+                        {getMatchStatus(result.percentage)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-5">
+                    <div className="h-3 overflow-hidden rounded-full bg-black/60">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-blue-500 to-cyan-400 transition-all duration-700"
+                        style={{ width: `${result.percentage}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="mt-5 grid gap-5 md:grid-cols-2">
+                    <div>
+                      <p className="text-sm font-bold text-emerald-300">
+                        Matched Skills ({result.matchedSkills.length})
+                      </p>
+
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {result.matchedSkills.length > 0 ? (
+                          result.matchedSkills.map((skill) => (
+                            <span
+                              key={skill.name}
+                              className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-300"
+                            >
+                              ✓ {skill.name}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="text-sm text-slate-500">
+                            ยังไม่มี Skill ที่ตรงกับสายงานนี้
+                          </span>
+                        )}
                       </div>
                     </div>
-                  ))}
+
+                    <div>
+                      <p className="text-sm font-bold text-red-300">
+                        Missing Skills ({result.missingSkills.length})
+                      </p>
+
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {result.missingSkills.length > 0 ? (
+                          result.missingSkills.map((skill) => (<span
+                            key={skill.name}
+                            className={`rounded-full border px-3 py-1 text-xs font-semibold ${getPriorityClassName(
+                              skill.priority,
+                            )}`}
+                          >
+                            + {skill.name}
+                          </span>
+                          ))
+                        ) : (
+                          <span className="text-sm text-emerald-300">
+                            คุณมี Skills ครบทุกข้อสำหรับสายงานนี้แล้ว
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              ))}
+
+              <a
+                href="#skill-form"
+                className="block rounded-2xl border border-cyan-400/25 bg-cyan-400/10 px-5 py-4 text-center text-sm font-bold text-cyan-300 transition-all duration-300 hover:border-cyan-400/60 hover:bg-cyan-400/15"
+              >
+                Update My Skills & Analyze Again →
+              </a>
+            </div>
+          ) : (
+            <div className="p-5 md:p-7">
+              {!targetRoleMatch ? (
+                <div className="py-12 text-center text-slate-500">
+                  ไม่พบข้อมูล Target Role ที่เลือก
                 </div>
               ) : (
-                <div className="space-y-4">
-                  <div className="rounded-2xl border border-cyan-400/20 bg-cyan-400/5 p-5">
-                    <p className="text-sm font-bold text-cyan-300">
-                      Skill Gap Analysis
-                    </p>
+                <>
+                  <div className="rounded-3xl border border-indigo-400/20 bg-indigo-500/10 p-5 md:p-6">
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                      <div>
+                        <p className="text-sm font-bold uppercase tracking-[0.16em] text-indigo-300">
+                          Your Target Role
+                        </p>
 
-                    <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                      These are the missing skills that may reduce your chance of
-                      matching with higher-level tech roles.
-                    </p>
-                  </div>
+                        <h3 className="mt-2 text-2xl font-bold text-white">
+                          {targetRoleMatch.role.title}
+                        </h3>
 
-                  {skillGaps.map((gap) => (
-                    <div
-                      key={gap.skill}
-                      className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-slate-950/60 p-5 transition-all duration-300 hover:-translate-y-1 hover:border-indigo-400/40 hover:bg-indigo-400/[0.04] md:flex-row md:items-center md:justify-between"
-                    >
-                      <div className="flex items-start gap-4">
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-gradient-to-br from-indigo-500/20 to-cyan-500/10 text-cyan-300">
-                          <svg
-                            className="h-5 w-5"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M13 10V3L4 14h7v7l9-11h-7z"
-                            />
-                          </svg>
-                        </div>
-
-                        <div>
-                          <h4 className="font-bold text-white">{gap.skill}</h4>
-
-                          <p className="mt-1 text-sm leading-relaxed text-slate-500">
-                            {gap.description}
-                          </p>
-
-                          <p className="mt-2 text-xs text-slate-500">
-                            Importance:{" "}
-                            <span
-                              className={
-                                gap.importance === "High"
-                                  ? "font-bold text-red-400"
-                                  : "font-bold text-yellow-400"
-                              }
-                            >
-                              {gap.importance}
-                            </span>
-                          </p>
-                        </div>
+                        <p className="mt-2 text-sm leading-relaxed text-slate-400">
+                          Skill Gap ที่แสดงด้านล่างเป็น Skills ที่คุณยังไม่ได้เลือก
+                          สำหรับสายงานเป้าหมายนี้
+                        </p>
                       </div>
 
-                      <div className="rounded-xl border border-indigo-400/20 bg-indigo-500/10 px-4 py-3 text-left md:text-right">
-                        <p className="text-sm font-bold text-indigo-300">
-                          {gap.courses} Courses
+                      <div className="rounded-2xl border border-cyan-400/20 bg-cyan-400/10 px-4 py-3 text-left sm:text-right">
+                        <p className="text-3xl font-black text-cyan-300">
+                          {targetRoleMatch.result.percentage}%
                         </p>
-                        <p className="text-xs text-slate-500">Recommended</p>
+
+                        <p className="mt-1 text-xs font-semibold text-slate-400">
+                          Current Match Score
+                        </p>
                       </div>
                     </div>
-                  ))}
-
-                  <div className="rounded-2xl border border-indigo-400/20 bg-indigo-500/10 p-5">
-                    <p className="text-sm font-bold text-indigo-300">
-                      AI Suggestion
-                    </p>
-
-                    <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                      Focus on deployment, database optimization, and system
-                      design before applying for AI Engineer or Full-stack roles.
-                    </p>
                   </div>
-                </div>
+
+                  <div className="mt-6">
+                    <h4 className="text-lg font-bold text-white">
+                      Skills to Improve
+                    </h4>
+
+                    {targetRoleMatch.result.missingSkills.length > 0 ? (
+                      <div className="mt-4 grid gap-3">
+                        {targetRoleMatch.result.missingSkills
+                          .sort(
+                            (firstSkill, secondSkill) =>
+                              secondSkill.weight - firstSkill.weight,
+                          )
+                          .map((skill) => (
+                            <div
+                              key={skill.name}
+                              className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-slate-950/70 p-4 sm:flex-row sm:items-center sm:justify-between"
+                            >
+                              <div>
+                                <p className="font-bold text-white">
+                                  {skill.name}
+                                </p>
+
+                                <p className="mt-1 text-sm text-slate-500">
+                                  เพิ่มคะแนนได้ {skill.weight} คะแนน เมื่อมี Skill
+                                  นี้
+                                </p>
+                              </div>
+
+                              <span
+                                className={`w-fit rounded-full border px-3 py-1 text-xs font-bold ${getPriorityClassName(
+                                  skill.priority,
+                                )}`}
+                              >
+                                {getPriorityLabel(skill.priority)}
+                              </span>
+                            </div>
+                          ))}
+                      </div>
+                    ) : (
+                      <div className="mt-4 rounded-2xl border border-emerald-400/20 bg-emerald-400/10 p-5 text-sm leading-relaxed text-emerald-300">
+                        เยี่ยมมาก คุณเลือก Skills ที่ระบบกำหนดไว้ครบทั้งหมดสำหรับ
+                        {targetRoleMatch.role.title} แล้ว
+                      </div>
+                    )}
+                  </div>
+
+                  <a
+                    href="#skill-form"
+                    className="mt-6 block rounded-2xl border border-cyan-400/25 bg-cyan-400/10 px-5 py-4 text-center text-sm font-bold text-cyan-300 transition-all duration-300 hover:border-cyan-400/60 hover:bg-cyan-400/15"
+                  >
+                    Add Skills & Analyze Again →
+                  </a>
+                </>
               )}
             </div>
-          </div>
+          )}
         </div>
       </div>
     </section>

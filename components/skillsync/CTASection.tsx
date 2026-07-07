@@ -9,8 +9,9 @@ export default function CTASection() {
       <div className="relative z-10 mx-auto max-w-5xl text-center">
         <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-4 py-2">
           <span className="h-2 w-2 rounded-full bg-emerald-400" />
+
           <span className="text-sm font-semibold text-emerald-300">
-            Interactive Portfolio Demo
+            Interactive Skill Matching
           </span>
         </div>
 
@@ -22,9 +23,9 @@ export default function CTASection() {
         </h2>
 
         <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-400 md:text-lg">
-          Start by selecting your current skills and a target role. The demo
-          will calculate a match score, identify skill gaps, and recommend what
-          to improve next.
+          Select your current skills and a target role to calculate a weighted
+          match score, identify skill gaps, and get priority skill
+          recommendations based on your selected skills.
         </p>
 
         <div className="mt-9 flex flex-col justify-center gap-4 sm:flex-row">
@@ -32,7 +33,7 @@ export default function CTASection() {
             href="#skill-form"
             className="group flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-500 to-blue-500 px-8 py-4 text-base font-bold text-white shadow-[0_18px_45px_rgba(99,102,241,0.35)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_55px_rgba(99,102,241,0.5)]"
           >
-            Analyze My Skills
+            Go to Skill Analysis
             <svg
               className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1"
               fill="none"
@@ -49,32 +50,41 @@ export default function CTASection() {
           </a>
 
           <a
-            href="#preview"
+            href="/dashboard"
             className="rounded-2xl border border-white/10 bg-white/[0.03] px-8 py-4 text-base font-bold text-white transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/40 hover:bg-cyan-400/10"
           >
-            View Demo Dashboard
+            Open My Dashboard
           </a>
         </div>
 
         <div className="mx-auto mt-14 grid max-w-4xl gap-4 text-left md:grid-cols-3">
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-            <p className="text-sm font-bold text-cyan-300">01. Skill Selection</p>
+            <p className="text-sm font-bold text-cyan-300">
+              01. Select Your Skills
+            </p>
+
             <p className="mt-2 text-sm leading-relaxed text-slate-500">
-              Select the technical skills you already have.
+              Choose the technical skills you currently have.
             </p>
           </div>
 
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-            <p className="text-sm font-bold text-indigo-300">02. Career Target</p>
+            <p className="text-sm font-bold text-indigo-300">
+              02. Choose a Target Role
+            </p>
+
             <p className="mt-2 text-sm leading-relaxed text-slate-500">
-              Choose AI Engineer, Frontend Developer, or Data Analyst.
+              Select AI Engineer, Frontend Developer, or Data Analyst.
             </p>
           </div>
 
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-            <p className="text-sm font-bold text-emerald-300">03. Instant Results</p>
+            <p className="text-sm font-bold text-emerald-300">
+              03. Review Match Results
+            </p>
+
             <p className="mt-2 text-sm leading-relaxed text-slate-500">
-              Review match score, missing skills, and learning suggestions.
+              Review your weighted score and skill gaps. Analysis history is saved after analysis when signed in. 
             </p>
           </div>
         </div>

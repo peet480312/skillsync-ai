@@ -26,6 +26,14 @@ import {
 
 type FeedbackTone = "success" | "error" | "info";
 
+type SkillInputSectionProps = {
+  onAnalysisComplete?: (
+    selectedSkills: string[],
+    targetRoleId: string,
+  ) => void;
+  onAnalysisCleared?: () => void;
+};
+
 function getPriorityClassName(priority: SkillPriority) {
   if (priority === "critical") {
     return "border-red-400/25 bg-red-400/10 text-red-300";
@@ -44,7 +52,10 @@ function getErrorText(error: unknown) {
     : "Something went wrong. Please try again.";
 }
 
-export default function SkillInputSection() {
+export default function SkillInputSection({
+  onAnalysisComplete,
+  onAnalysisCleared,
+}: SkillInputSectionProps) {
   const router = useRouter();
 
   const [name, setName] = useState("");
@@ -82,9 +93,20 @@ export default function SkillInputSection() {
 
   const recommendedSkills = matchResult
     ? [...matchResult.missingSkills]
-        .sort((firstSkill, secondSkill) => secondSkill.weight - firstSkill.weight)
-        .slice(0, 3)
+      .sort(
+        (firstSkill, secondSkill) =>
+          secondSkill.weight - firstSkill.weight,
+      )
+      .slice(0, 3)
     : [];
+
+  useEffect(() => {
+    if (!hasAnalyzed || !selectedRoleId || selectedSkills.length === 0) {
+      return;
+    }
+
+    onAnalysisComplete?.([...selectedSkills], selectedRoleId);
+  }, [hasAnalyzed, onAnalysisComplete, selectedRoleId, selectedSkills]);
 
   const feedbackClassName =
     feedback.tone === "success"
@@ -109,8 +131,10 @@ export default function SkillInputSection() {
     async function restoreCloudProfile() {
       try {
         const {
-          data: { user },
-        } = await supabase.auth.getUser();
+          data: { session },
+        } = await supabase.auth.getSession();
+
+        const user = session?.user ?? null;
 
         if (!isMounted) {
           return;
@@ -216,12 +240,14 @@ export default function SkillInputSection() {
     });
 
     setHasAnalyzed(false);
+    onAnalysisCleared?.();
     setFeedback({ text: "", tone: "info" });
   }
 
   function selectRole(roleId: string) {
     setSelectedRoleId(roleId);
     setHasAnalyzed(false);
+    onAnalysisCleared?.();
     setFeedback({ text: "", tone: "info" });
   }
 
@@ -276,8 +302,10 @@ export default function SkillInputSection() {
     const isSavedLocally = saveCurrentProfile(true);
 
     const {
-      data: { user },
-    } = await supabase.auth.getUser();
+      data: { session },
+    } = await supabase.auth.getSession();
+
+    const user = session?.user ?? null;
 
     if (!user) {
       showFeedback(
@@ -331,8 +359,10 @@ export default function SkillInputSection() {
     const isSavedLocally = saveCurrentProfile(hasAnalyzed);
 
     const {
-      data: { user },
-    } = await supabase.auth.getUser();
+      data: { session },
+    } = await supabase.auth.getSession();
+
+    const user = session?.user ?? null;
 
     if (!user) {
       showFeedback(
@@ -379,6 +409,7 @@ export default function SkillInputSection() {
     setSelectedSkills([]);
     setSelectedRoleId("");
     setHasAnalyzed(false);
+    onAnalysisCleared?.();
 
     showFeedback(
       "The current browser form was cleared. Saved cloud history was not deleted.",
@@ -428,25 +459,24 @@ export default function SkillInputSection() {
                 </div>
 
                 <span
-                  className={`rounded-full border px-3 py-1 text-xs font-bold ${
-                    isCheckingAccount
+                  className={`rounded-full border px-3 py-1 text-xs font-bold ${isCheckingAccount
                       ? "border-slate-400/20 bg-slate-400/10 text-slate-300"
                       : isSignedIn
                         ? "border-emerald-400/20 bg-emerald-400/10 text-emerald-300"
                         : "border-cyan-400/20 bg-cyan-400/10 text-cyan-300"
-                  }`}
+                    }`}
                 >
                   {isCheckingAccount
                     ? "Checking account..."
                     : isSignedIn
-                      ? "Cloud sync connected"
+                      ? "Signed in · Cloud saving available"
                       : "Demo mode"}
                 </span>
               </div>
 
               <p className="mt-2 text-sm leading-relaxed text-slate-500">
                 {isSignedIn
-                  ? "Your profile and analysis are saved to your SkillSync AI account."
+                  ? "Your profile and analyses can be saved to your SkillSync AI account."
                   : "You can test the analysis now. Sign in when you want to save results online."}
               </p>
 
@@ -529,11 +559,10 @@ export default function SkillInputSection() {
                       type="button"
                       onClick={() => toggleSkill(skill)}
                       aria-pressed={isSelected}
-                      className={`rounded-full border px-4 py-2 text-sm font-semibold transition-all duration-200 ${
-                        isSelected
+                      className={`rounded-full border px-4 py-2 text-sm font-semibold transition-all duration-200 ${isSelected
                           ? "border-cyan-400/60 bg-cyan-400/15 text-cyan-300 shadow-[0_0_25px_rgba(34,211,238,0.14)]"
                           : "border-white/10 bg-slate-950/60 text-slate-400 hover:border-indigo-400/50 hover:bg-indigo-500/10 hover:text-indigo-300"
-                      }`}
+                        }`}
                     >
                       {isSelected ? "✓ " : ""}
                       {skill}
@@ -566,11 +595,10 @@ export default function SkillInputSection() {
                       type="button"
                       onClick={() => selectRole(role.id)}
                       aria-pressed={isSelected}
-                      className={`rounded-2xl border p-4 text-left transition-all duration-300 ${
-                        isSelected
+                      className={`rounded-2xl border p-4 text-left transition-all duration-300 ${isSelected
                           ? "border-indigo-400/70 bg-indigo-500/15 shadow-[0_15px_35px_rgba(99,102,241,0.2)]"
                           : "border-white/10 bg-slate-950/60 hover:-translate-y-1 hover:border-cyan-400/40 hover:bg-cyan-400/[0.04]"
-                      }`}
+                        }`}
                     >
                       <p className="text-base font-bold text-white">
                         {role.title}
@@ -783,12 +811,13 @@ export default function SkillInputSection() {
                   )}
                 </div>
 
-                <a
-  href="/dashboard"
-  className="mt-4 block rounded-2xl border border-cyan-400/20 bg-cyan-400/5 px-5 py-3 text-center text-sm font-semibold text-cyan-300 transition-all duration-300 hover:border-cyan-400/40 hover:bg-cyan-400/10"
->
-  Open My Dashboard →
-</a>
+                <button
+                  type="button"
+                  onClick={() => router.push("/dashboard")}
+                  className="mt-4 block w-full rounded-2xl border border-cyan-400/20 bg-cyan-400/5 px-5 py-3 text-center text-sm font-semibold text-cyan-300 transition-all duration-300 hover:border-cyan-400/40 hover:bg-cyan-400/10"
+                >
+                  Open My Dashboard →
+                </button>
               </div>
             )}
           </div>
