@@ -35,7 +35,7 @@ export default function HeroSection({ analysis }: HeroSectionProps) {
         }))
         .sort(
           (firstMatch, secondMatch) =>
-            secondMatch.result.percentage - firstMatch.result.percentage,
+            secondMatch.result.percentage - firstMatch.result.percentage
         )
     : [];
 
@@ -62,7 +62,7 @@ export default function HeroSection({ analysis }: HeroSectionProps) {
           <h1 className="max-w-3xl text-4xl font-black leading-[1.05] tracking-tight text-white sm:text-5xl md:text-6xl lg:text-6xl xl:text-7xl">
             Discover Your{" "}
             <span className="bg-gradient-to-r from-indigo-400 via-blue-400 to-cyan-300 bg-clip-text text-transparent">
-              Best Career Match
+              Career Matches
             </span>
           </h1>
 
@@ -76,18 +76,21 @@ export default function HeroSection({ analysis }: HeroSectionProps) {
               href="#skill-form"
               className="rounded-2xl bg-gradient-to-r from-indigo-500 to-blue-500 px-7 py-4 text-center text-base font-bold text-white shadow-[0_18px_45px_rgba(99,102,241,0.35)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_55px_rgba(99,102,241,0.5)]"
             >
-              {analysis ? "Update My Skills" : "Go to Skill Analysis"}
+              {analysis ? "Update My Skills" : "Start Skill Analysis →"}
             </a>
 
-            <a
-              href={analysis ? "#preview" : "#skill-form"}
-              className="rounded-2xl border border-white/10 bg-black/60 px-7 py-4 text-center text-base font-bold text-white transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/50 hover:bg-cyan-400/10"
-            >
-              {analysis ? "View My Results" : "Start Analysis"}
-            </a>
+            {analysis && (
+              <a
+                href="#preview"
+                className="rounded-2xl border border-white/10 bg-black/60 px-7 py-4 text-center text-base font-bold text-white transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/50 hover:bg-cyan-400/10"
+              >
+                View My Results
+              </a>
+            )}
           </div>
 
-<div className="mt-7 grid max-w-xl grid-cols-2 gap-4 border-t border-white/10 pt-5 sm:grid-cols-3 sm:gap-5">            {projectStats.map((stat) => (
+          <div className="mt-7 grid max-w-xl grid-cols-2 gap-4 border-t border-white/10 pt-5 sm:grid-cols-3 sm:gap-5">
+            {projectStats.map((stat) => (
               <div key={stat.label}>
                 <p className="text-3xl font-black text-white md:text-4xl">
                   {stat.value}
@@ -105,18 +108,23 @@ export default function HeroSection({ analysis }: HeroSectionProps) {
               <span className="text-emerald-400">+</span>
               {analysis
                 ? `${rankedMatches.length} Career Matches`
-                : "Ready for Analysis"}
+                : "Select Skills to Begin"}
             </p>
           </div>
 
           <div className="rounded-3xl border border-white/10 bg-slate-950/75 p-5 shadow-[0_30px_100px_rgba(15,23,42,0.8)] backdrop-blur-xl md:p-6">
             <div className="mb-6 flex items-center gap-4">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-400 text-lg font-black text-white">
-                AI
+              <div
+                title="Weighted Match Score"
+                className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-400 text-sm font-black text-white"
+              >
+                Score
               </div>
 
               <div>
-                <h3 className="text-xl font-bold text-white">SkillSync AI</h3>
+                <h3 className="text-xl font-bold text-white">
+                  SkillSync Match
+                </h3>
 
                 <p className="text-sm text-slate-500">
                   {analysis
@@ -135,8 +143,8 @@ export default function HeroSection({ analysis }: HeroSectionProps) {
                 </h4>
 
                 <p className="mt-3 text-sm leading-relaxed text-slate-500">
-                  เลือก Skills และ Target Role จากฟอร์มด้านล่าง แล้วกด Analyze
-                  My Skills เพื่อดูคะแนนแบบถ่วงน้ำหนักของคุณ
+                  Select your skills and target role below, then analyze to view
+                  your weighted match score.
                 </p>
 
                 <a

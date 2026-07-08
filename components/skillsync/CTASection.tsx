@@ -1,4 +1,47 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase/client";
+
 export default function CTASection() {
+  const [isSignedIn, setIsSignedIn] = useState(false);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function checkAuth() {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (!isMounted) {
+        return;
+      }
+
+      setIsSignedIn(Boolean(session?.user));
+      setIsCheckingAuth(false);
+    }
+
+    checkAuth();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!isMounted) {
+        return;
+      }
+
+      setIsSignedIn(Boolean(session?.user));
+      setIsCheckingAuth(false);
+    });
+
+    return () => {
+      isMounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
   return (
     <section
       id="cta"
@@ -39,6 +82,7 @@ export default function CTASection() {
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
+              aria-hidden="true"
             >
               <path
                 strokeLinecap="round"
@@ -50,10 +94,14 @@ export default function CTASection() {
           </a>
 
           <a
-            href="/dashboard"
-            className="rounded-2xl border border-white/10 bg-white/[0.03] px-8 py-4 text-base font-bold text-white transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/40 hover:bg-cyan-400/10"
+            href={isSignedIn ? "/dashboard" : "/login"}
+            className="flex items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03] px-8 py-4 text-base font-bold text-white transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/40 hover:bg-cyan-400/10 hover:text-cyan-300"
           >
-            Open My Dashboard
+            {isCheckingAuth
+              ? "Checking Dashboard Access..."
+              : isSignedIn
+                ? "Open My Dashboard"
+                : "Sign in to View Dashboard"}
           </a>
         </div>
 
@@ -84,7 +132,8 @@ export default function CTASection() {
             </p>
 
             <p className="mt-2 text-sm leading-relaxed text-slate-500">
-              Review your weighted score and skill gaps. Analysis history is saved after analysis when signed in. 
+              Review your weighted score and skill gaps. Analysis history is
+              saved after analysis when signed in.
             </p>
           </div>
         </div>

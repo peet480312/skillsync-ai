@@ -61,7 +61,7 @@ export function getMatchStatus(matchPercentage: number) {
     return "Developing Match";
   }
 
-  return "Build More Skills";
+  return "More Skills Needed";
 }
 
 export function getPriorityLabel(priority: SkillPriority) {

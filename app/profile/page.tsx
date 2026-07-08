@@ -291,7 +291,7 @@ export default function ProfilePage() {
                   />
 
                   <span className="mt-2 block text-xs text-slate-500">
-                    Email changes are managed through account settings later.
+                    Email is linked to your signed-in account and cannot be edited here.
                   </span>
                 </label>
               </div>
@@ -347,7 +347,7 @@ export default function ProfilePage() {
               <h2 className="mt-2 text-2xl font-black">Choose Your Target Role</h2>
 
               <p className="mt-2 text-sm text-slate-400">
-                Select the career direction you want SkillSync AI to focus on.
+                Select the target role for weighted skill matching.
               </p>
 
               <div className="mt-6 grid gap-4 md:grid-cols-3">

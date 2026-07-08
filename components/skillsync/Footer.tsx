@@ -72,7 +72,7 @@ export default function Footer() {
                   href="/dashboard"
                   className="text-sm text-slate-400 transition-colors hover:text-cyan-300"
                 >
-                  Dashboard
+                  My Dashboard
                 </a>
               </li>
 
@@ -179,8 +179,7 @@ export default function Footer() {
                     d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0 1 18 0z"
                   />
                 </svg>
-                Available for internship and entry-level opportunities
-              </li>
+                Open to Internship & Entry-Level Roles              </li>
             </ul>
           </div>
         </div>

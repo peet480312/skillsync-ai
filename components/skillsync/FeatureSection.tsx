@@ -59,7 +59,7 @@ const features = [
     ),
     title: "Skill Gap Insight",
     description:
-      "Identify missing skills for your target role, including priority level and the score impact of each skill.",
+      "Identify missing skills for your target role, including priority level and the score contribution of each skill.",
     gradient: "from-blue-500 to-violet-500",
   },
   {
@@ -78,9 +78,9 @@ const features = [
         />
       </svg>
     ),
-    title: "Learning Priority",
+    title: "Skill Priority",
     description:
-      "Get recommendations on which missing skills to improve first, then save your analysis history to Dashboard.",
+      "Prioritize missing skills by their score contribution. Signed-in users can save analysis history to the Dashboard.",
     gradient: "from-violet-500 to-cyan-400",
   },
 ];

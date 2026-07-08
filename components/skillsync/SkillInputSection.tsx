@@ -29,7 +29,7 @@ type FeedbackTone = "success" | "error" | "info";
 type SkillInputSectionProps = {
   onAnalysisComplete?: (
     selectedSkills: string[],
-    targetRoleId: string,
+    targetRoleId: string
   ) => void;
   onAnalysisCleared?: () => void;
 };
@@ -76,7 +76,7 @@ export default function SkillInputSection({
 
   const selectedRole = useMemo(
     () => careerRoles.find((role) => role.id === selectedRoleId),
-    [selectedRoleId],
+    [selectedRoleId]
   );
 
   const matchResult = useMemo(() => {
@@ -95,7 +95,7 @@ export default function SkillInputSection({
     ? [...matchResult.missingSkills]
       .sort(
         (firstSkill, secondSkill) =>
-          secondSkill.weight - firstSkill.weight,
+          secondSkill.weight - firstSkill.weight
       )
       .slice(0, 3)
     : [];
@@ -179,7 +179,7 @@ export default function SkillInputSection({
           const matchedRole = careerRoles.find(
             (role) =>
               role.id === cloudProfile.target_role ||
-              role.title === cloudProfile.target_role,
+              role.title === cloudProfile.target_role
           );
 
           if (matchedRole) {
@@ -232,7 +232,7 @@ export default function SkillInputSection({
     setSelectedSkills((currentSkills) => {
       if (currentSkills.includes(skill)) {
         return currentSkills.filter(
-          (currentSkill) => currentSkill !== skill,
+          (currentSkill) => currentSkill !== skill
         );
       }
 
@@ -265,7 +265,7 @@ export default function SkillInputSection({
     if (!selectedRole || selectedSkills.length === 0) {
       showFeedback(
         "Please select at least one skill and one target role before continuing.",
-        "error",
+        "error"
       );
       return false;
     }
@@ -286,7 +286,7 @@ export default function SkillInputSection({
 
     return recommendedSkills.map(
       (skill) =>
-        `Learn ${skill.name} first because it contributes ${skill.weight} points toward the ${selectedRole?.title} role.`,
+        `Prioritize ${skill.name} because it contributes ${skill.weight} points to the ${selectedRole?.title} role.`
     );
   }
 
@@ -312,7 +312,7 @@ export default function SkillInputSection({
         isSavedLocally
           ? "Analysis completed. Sign in to save your profile and results online."
           : "Analysis completed, but your browser could not save the local backup.",
-        "info",
+        "info"
       );
       return;
     }
@@ -338,13 +338,13 @@ export default function SkillInputSection({
       });
 
       showFeedback(
-        "Analysis completed and saved securely in your SkillSync AI account.",
-        "success",
+        "Analysis completed and saved to your SkillSync AI account.",
+        "success"
       );
     } catch (error) {
       showFeedback(
         `Analysis completed, but cloud saving failed: ${getErrorText(error)}`,
-        "error",
+        "error"
       );
     } finally {
       setIsWorking(false);
@@ -369,7 +369,7 @@ export default function SkillInputSection({
         isSavedLocally
           ? "Your form was saved in this browser. Sign in to save it online."
           : "Please sign in before saving your profile online.",
-        "info",
+        "info"
       );
 
       router.push("/login");
@@ -389,12 +389,12 @@ export default function SkillInputSection({
 
       showFeedback(
         "Profile, skills, and target role were saved to your account.",
-        "success",
+        "success"
       );
     } catch (error) {
       showFeedback(
         `Unable to save your profile online: ${getErrorText(error)}`,
-        "error",
+        "error"
       );
     } finally {
       setIsWorking(false);
@@ -413,7 +413,7 @@ export default function SkillInputSection({
 
     showFeedback(
       "The current browser form was cleared. Saved cloud history was not deleted.",
-      "info",
+      "info"
     );
   }
 
@@ -431,13 +431,13 @@ export default function SkillInputSection({
           </span>
 
           <h2 className="mt-4 text-3xl font-black tracking-tight text-white sm:text-4xl lg:text-5xl">
-            Discover Your Career Match
+            Discover Your Role Match
           </h2>
 
           <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-400 md:text-lg">
-            Select your current skills and a target career path. SkillSync AI
-            calculates your score based on how important each skill is for that
-            role.
+            Select your current skills and a target career path. SkillSync
+            calculates your score using weighted skill requirements for each
+            target role.
           </p>
         </div>
 
@@ -454,7 +454,7 @@ export default function SkillInputSection({
                   </p>
 
                   <h3 className="mt-2 text-2xl font-bold text-white">
-                    Save Your Details
+                    Profile Details
                   </h3>
                 </div>
 
@@ -470,7 +470,7 @@ export default function SkillInputSection({
                     ? "Checking account..."
                     : isSignedIn
                       ? "Signed in · Cloud saving available"
-                      : "Demo mode"}
+                      : "Guest mode · Local saving after analysis"}
                 </span>
               </div>
 
@@ -559,9 +559,9 @@ export default function SkillInputSection({
                       type="button"
                       onClick={() => toggleSkill(skill)}
                       aria-pressed={isSelected}
-                      className={`rounded-full border px-4 py-2 text-sm font-semibold transition-all duration-200 ${isSelected
+                      className={`rounded-full border px-4 py-2 text-sm font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/40 focus-visible:ring-offset-2 focus-visible:ring-offset-black ${isSelected
                           ? "border-cyan-400/60 bg-cyan-400/15 text-cyan-300 shadow-[0_0_25px_rgba(34,211,238,0.14)]"
-                          : "border-white/10 bg-slate-950/60 text-slate-400 hover:border-indigo-400/50 hover:bg-indigo-500/10 hover:text-indigo-300"
+                          : "border-white/10 bg-slate-950/60 text-slate-400 hover:border-white/25 hover:bg-white/[0.04] hover:text-slate-200 focus-visible:border-white/25"
                         }`}
                     >
                       {isSelected ? "✓ " : ""}
@@ -617,9 +617,7 @@ export default function SkillInputSection({
               <button
                 type="submit"
                 disabled={
-                  !selectedRole ||
-                  selectedSkills.length === 0 ||
-                  isWorking
+                  !selectedRole || selectedSkills.length === 0 || isWorking
                 }
                 className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-500 to-blue-500 px-6 py-4 text-base font-bold text-white shadow-[0_18px_45px_rgba(99,102,241,0.35)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_55px_rgba(99,102,241,0.5)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
               >
@@ -631,9 +629,7 @@ export default function SkillInputSection({
                 type="button"
                 onClick={handleSaveProfile}
                 disabled={
-                  !selectedRole ||
-                  selectedSkills.length === 0 ||
-                  isWorking
+                  !selectedRole || selectedSkills.length === 0 || isWorking
                 }
                 className="rounded-2xl border border-cyan-400/25 bg-cyan-400/10 px-5 py-4 text-sm font-bold text-cyan-300 transition-all duration-300 hover:border-cyan-400/60 hover:bg-cyan-400/15 disabled:cursor-not-allowed disabled:opacity-40"
               >
@@ -667,8 +663,11 @@ export default function SkillInputSection({
           <div className="h-fit rounded-3xl border border-white/10 bg-slate-950/70 p-5 shadow-[0_30px_100px_rgba(15,23,42,0.7)] backdrop-blur-xl md:p-7 lg:sticky lg:top-24">
             {!hasAnalyzed || !selectedRole || !matchResult ? (
               <div className="flex min-h-full flex-col justify-center text-center">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-400 text-xl font-black text-white shadow-[0_15px_35px_rgba(34,211,238,0.2)]">
-                  AI
+                <div
+                  title="Weighted Score"
+                  className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-400 text-base font-black text-white shadow-[0_15px_35px_rgba(34,211,238,0.2)]"
+                >
+                  Score
                 </div>
 
                 <h3 className="mt-5 text-2xl font-bold text-white">
@@ -676,8 +675,8 @@ export default function SkillInputSection({
                 </h3>
 
                 <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-slate-500">
-                  Your weighted match score, missing skills, and learning
-                  recommendation will appear after analysis.
+                  Your weighted match score, missing skills, and priority skill
+                  recommendations will appear after analysis.
                 </p>
               </div>
             ) : (
@@ -768,7 +767,7 @@ export default function SkillInputSection({
                         <span
                           key={skill.name}
                           className={`rounded-full border px-3 py-1 text-xs font-semibold ${getPriorityClassName(
-                            skill.priority,
+                            skill.priority
                           )}`}
                         >
                           + {skill.name} · {getPriorityLabel(skill.priority)}
@@ -784,14 +783,14 @@ export default function SkillInputSection({
 
                 <div className="mt-7 rounded-2xl border border-indigo-400/20 bg-indigo-500/10 p-5">
                   <p className="text-sm font-bold text-indigo-300">
-                    Priority Learning Recommendation
+                    Priority Skill Recommendations
                   </p>
 
                   {recommendedSkills.length > 0 ? (
                     <ul className="mt-3 space-y-2 text-sm leading-relaxed text-slate-400">
                       {recommendedSkills.map((skill) => (
                         <li key={skill.name}>
-                          • Start with{" "}
+                          • Prioritize{" "}
                           <span className="font-semibold text-white">
                             {skill.name}
                           </span>{" "}
@@ -799,7 +798,7 @@ export default function SkillInputSection({
                           <span className="font-semibold text-cyan-300">
                             {skill.weight} points
                           </span>{" "}
-                          toward this role.
+                          to the {selectedRole.title} role.
                         </li>
                       ))}
                     </ul>

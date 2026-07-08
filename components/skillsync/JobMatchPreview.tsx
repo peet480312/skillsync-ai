@@ -17,7 +17,9 @@ type JobMatchPreviewProps = {
 
 type ActiveTab = "matches" | "gaps";
 
-function getPriorityClassName(priority: "critical" | "important" | "supporting") {
+function getPriorityClassName(
+  priority: "critical" | "important" | "supporting"
+) {
   if (priority === "critical") {
     return "border-red-400/25 bg-red-400/10 text-red-300";
   }
@@ -50,7 +52,7 @@ export default function JobMatchPreview({
       }))
       .sort(
         (firstMatch, secondMatch) =>
-          secondMatch.result.percentage - firstMatch.result.percentage,
+          secondMatch.result.percentage - firstMatch.result.percentage
       );
   }, [analysis]);
 
@@ -60,7 +62,7 @@ export default function JobMatchPreview({
     }
 
     return rankedMatches.find(
-      (match) => match.role.id === analysis.targetRoleId,
+      (match) => match.role.id === analysis.targetRoleId
     );
   }, [analysis, rankedMatches]);
 
@@ -80,7 +82,8 @@ export default function JobMatchPreview({
           </h2>
 
           <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-400 md:text-lg">
-            Results are calculated from your selected skills and weighted role requirements.
+            Results are calculated from your selected skills and weighted role
+            requirements.
           </p>
         </div>
 
@@ -89,10 +92,11 @@ export default function JobMatchPreview({
             <button
               type="button"
               onClick={() => setActiveTab("matches")}
-              className={`flex-1 px-4 py-5 text-sm font-bold transition-colors sm:text-base ${activeTab === "matches"
+              className={`flex-1 px-4 py-5 text-sm font-bold transition-colors sm:text-base ${
+                activeTab === "matches"
                   ? "border-b-2 border-cyan-400 bg-cyan-400/10 text-cyan-300"
                   : "text-slate-500 hover:bg-white/[0.03] hover:text-slate-300"
-                }`}
+              }`}
             >
               Career Matches
             </button>
@@ -100,10 +104,11 @@ export default function JobMatchPreview({
             <button
               type="button"
               onClick={() => setActiveTab("gaps")}
-              className={`flex-1 px-4 py-5 text-sm font-bold transition-colors sm:text-base ${activeTab === "gaps"
+              className={`flex-1 px-4 py-5 text-sm font-bold transition-colors sm:text-base ${
+                activeTab === "gaps"
                   ? "border-b-2 border-cyan-400 bg-cyan-400/10 text-cyan-300"
                   : "text-slate-500 hover:bg-white/[0.03] hover:text-slate-300"
-                }`}
+              }`}
             >
               Skill Gaps
             </button>
@@ -111,17 +116,20 @@ export default function JobMatchPreview({
 
           {!analysis ? (
             <div className="px-6 py-16 text-center md:px-10">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-400 text-xl font-black text-white shadow-[0_15px_35px_rgba(34,211,238,0.2)]">
-                AI
+              <div
+                title="Weighted Score"
+                className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-400 text-base font-black text-white shadow-[0_15px_35px_rgba(34,211,238,0.2)]"
+              >
+                Score
               </div>
 
               <h3 className="mt-6 text-2xl font-bold text-white">
-                Start Your Real Analysis
+                Start Your Skill Analysis
               </h3>
 
               <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-slate-500">
-                เลือก Skills และ Target Role จากด้านบน จากนั้นกด Analyze My
-                Skills เพื่อดูคะแนน Career Match จริงของคุณ
+                Select your skills and target role in the form above, then
+                analyze to view your weighted match results.
               </p>
 
               <a
@@ -134,8 +142,8 @@ export default function JobMatchPreview({
           ) : activeTab === "matches" ? (
             <div className="space-y-5 p-5 md:p-7">
               <div className="rounded-2xl border border-emerald-400/20 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-300">
-                วิเคราะห์จาก {analysis.selectedSkills.length} Skills ที่คุณเลือก
-                และเรียง Career Match จากคะแนนสูงสุด
+                Calculated from {analysis.selectedSkills.length} selected
+                skills. Career matches are ranked from highest to lowest score.
               </div>
 
               {rankedMatches.map(({ role, result }, index) => (
@@ -204,7 +212,7 @@ export default function JobMatchPreview({
                           ))
                         ) : (
                           <span className="text-sm text-slate-500">
-                            ยังไม่มี Skill ที่ตรงกับสายงานนี้
+                            No selected skills currently match this role.
                           </span>
                         )}
                       </div>
@@ -217,18 +225,19 @@ export default function JobMatchPreview({
 
                       <div className="mt-3 flex flex-wrap gap-2">
                         {result.missingSkills.length > 0 ? (
-                          result.missingSkills.map((skill) => (<span
-                            key={skill.name}
-                            className={`rounded-full border px-3 py-1 text-xs font-semibold ${getPriorityClassName(
-                              skill.priority,
-                            )}`}
-                          >
-                            + {skill.name}
-                          </span>
+                          result.missingSkills.map((skill) => (
+                            <span
+                              key={skill.name}
+                              className={`rounded-full border px-3 py-1 text-xs font-semibold ${getPriorityClassName(
+                                skill.priority
+                              )}`}
+                            >
+                              + {skill.name}
+                            </span>
                           ))
                         ) : (
                           <span className="text-sm text-emerald-300">
-                            คุณมี Skills ครบทุกข้อสำหรับสายงานนี้แล้ว
+                            All required skills for this role are selected.
                           </span>
                         )}
                       </div>
@@ -248,7 +257,7 @@ export default function JobMatchPreview({
             <div className="p-5 md:p-7">
               {!targetRoleMatch ? (
                 <div className="py-12 text-center text-slate-500">
-                  ไม่พบข้อมูล Target Role ที่เลือก
+                  The selected target role could not be found.
                 </div>
               ) : (
                 <>
@@ -264,8 +273,8 @@ export default function JobMatchPreview({
                         </h3>
 
                         <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                          Skill Gap ที่แสดงด้านล่างเป็น Skills ที่คุณยังไม่ได้เลือก
-                          สำหรับสายงานเป้าหมายนี้
+                          The skills below are missing from your selected
+                          profile for this target role.
                         </p>
                       </div>
 
@@ -283,15 +292,15 @@ export default function JobMatchPreview({
 
                   <div className="mt-6">
                     <h4 className="text-lg font-bold text-white">
-                      Skills to Improve
+                      Missing Skills to Prioritize
                     </h4>
 
                     {targetRoleMatch.result.missingSkills.length > 0 ? (
                       <div className="mt-4 grid gap-3">
-                        {targetRoleMatch.result.missingSkills
+                        {[...targetRoleMatch.result.missingSkills]
                           .sort(
                             (firstSkill, secondSkill) =>
-                              secondSkill.weight - firstSkill.weight,
+                              secondSkill.weight - firstSkill.weight
                           )
                           .map((skill) => (
                             <div
@@ -304,14 +313,14 @@ export default function JobMatchPreview({
                                 </p>
 
                                 <p className="mt-1 text-sm text-slate-500">
-                                  เพิ่มคะแนนได้ {skill.weight} คะแนน เมื่อมี Skill
-                                  นี้
+                                  Add this skill and analyze again to include{" "}
+                                  {skill.weight} weighted points in your score.
                                 </p>
                               </div>
 
                               <span
                                 className={`w-fit rounded-full border px-3 py-1 text-xs font-bold ${getPriorityClassName(
-                                  skill.priority,
+                                  skill.priority
                                 )}`}
                               >
                                 {getPriorityLabel(skill.priority)}
@@ -321,8 +330,8 @@ export default function JobMatchPreview({
                       </div>
                     ) : (
                       <div className="mt-4 rounded-2xl border border-emerald-400/20 bg-emerald-400/10 p-5 text-sm leading-relaxed text-emerald-300">
-                        เยี่ยมมาก คุณเลือก Skills ที่ระบบกำหนดไว้ครบทั้งหมดสำหรับ
-                        {targetRoleMatch.role.title} แล้ว
+                        Great! You selected all skills currently required for{" "}
+                        {targetRoleMatch.role.title}.
                       </div>
                     )}
                   </div>

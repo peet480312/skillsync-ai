@@ -64,9 +64,9 @@ const steps = [
   },
   {
     number: "04",
-    title: "Improve Missing Skills",
+    title: "Prioritize Missing Skills",
     description:
-      "Review missing skills and focus on the highest-priority skills to improve your score.",
+      "Review missing skills and prioritize the ones with the highest score contribution.",
     icon: (
       <svg
         className="h-8 w-8"

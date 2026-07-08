@@ -40,6 +40,30 @@ function getRecommendations(value: unknown) {
   );
 }
 
+function formatRecommendation(recommendation: string) {
+  const learnMatch = recommendation.match(
+    /^Learn (.+?) first because it contributes (\d+) points toward the (.+?) role\.$/
+  );
+
+  if (learnMatch) {
+    const [, skillName, points, roleName] = learnMatch;
+
+    return `Prioritize ${skillName} because it contributes ${points} points to the ${roleName} role.`;
+  }
+
+  const startMatch = recommendation.match(
+    /^Start with (.+?) because it contributes (\d+) points toward this role\.$/
+  );
+
+  if (startMatch) {
+    const [, skillName, points] = startMatch;
+
+    return `Prioritize ${skillName} because it contributes ${points} points to this role.`;
+  }
+
+  return recommendation;
+}
+
 function formatRole(role: string | null | undefined) {
   const roleLabels: Record<string, string> = {
     "ai-engineer": "AI Engineer",
@@ -81,15 +105,15 @@ export default function DashboardPage() {
     async function loadDashboardData() {
       try {
         const {
-  data: { session },
-} = await supabase.auth.getSession();
+          data: { session },
+        } = await supabase.auth.getSession();
 
-const user = session?.user;
+        const user = session?.user ?? null;
 
-if (!user) {
-  router.replace("/login");
-  return;
-}
+        if (!user) {
+          router.replace("/login");
+          return;
+        }
 
         const [profileResponse, analysesResponse] = await Promise.all([
           supabase
@@ -115,12 +139,11 @@ if (!user) {
           throw analysesResponse.error;
         }
 
-        setProfile(profileResponse.data);
-        setAnalyses(analysesResponse.data ?? []);
+        const loadedAnalyses = analysesResponse.data ?? [];
 
-        if (analysesResponse.data?.[0]) {
-          setSelectedAnalysis(analysesResponse.data[0]);
-        }
+        setProfile(profileResponse.data);
+        setAnalyses(loadedAnalyses);
+        setSelectedAnalysis(loadedAnalyses[0] ?? null);
       } catch (error) {
         setErrorMessage(
           error instanceof Error
@@ -162,6 +185,16 @@ if (!user) {
     ],
     [analyses.length, latestAnalysis, profile]
   );
+
+  const selectedRecommendations = useMemo(() => {
+    if (!selectedAnalysis) {
+      return [];
+    }
+
+    return getRecommendations(selectedAnalysis.recommendations).map(
+      formatRecommendation
+    );
+  }, [selectedAnalysis]);
 
   async function handleSignOut() {
     setIsSigningOut(true);
@@ -209,13 +242,10 @@ if (!user) {
 
     try {
       const {
-        data: { user },
-        error: userError,
-      } = await supabase.auth.getUser();
+        data: { session },
+      } = await supabase.auth.getSession();
 
-      if (userError) {
-        throw userError;
-      }
+      const user = session?.user ?? null;
 
       if (!user) {
         router.push("/login");
@@ -319,13 +349,12 @@ if (!user) {
               </h1>
 
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-400">
-                Review your saved skill profile, compare past analyses, and
-                focus on the skills that will improve your job match score.
+                Review your saved skill profile, compare past analyses, and identify the missing skills with the highest score contribution.
               </p>
             </div>
 
             <div className="rounded-2xl border border-emerald-400/25 bg-emerald-400/10 px-5 py-3 text-sm font-semibold text-emerald-300">
-              Cloud sync connected
+              Signed in · Cloud saving available
             </div>
           </div>
 
@@ -364,26 +393,26 @@ if (!user) {
 
           <div className="mt-8 grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
             <section className="rounded-3xl border border-white/10 bg-slate-900/60 p-6">
-  <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-    <div>
-      <p className="text-sm font-bold uppercase tracking-[0.2em] text-indigo-300">
-        Current Profile
-      </p>
+              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+                <div>
+                  <p className="text-sm font-bold uppercase tracking-[0.2em] text-indigo-300">
+                    Current Profile
+                  </p>
 
-      <h2 className="mt-3 text-2xl font-black">
-        Your Saved Career Direction
-      </h2>
-    </div>
+                  <h2 className="mt-3 text-2xl font-black">
+                    Your Saved Career Direction
+                  </h2>
+                </div>
 
-    <a
-      href="/profile"
-      className="rounded-xl border border-indigo-400/30 bg-indigo-500/10 px-4 py-2 text-center text-sm font-bold text-indigo-200 transition hover:border-indigo-400/60 hover:bg-indigo-500/20"
-    >
-      Edit Profile
-    </a>
-  </div>
+                <a
+                  href="/profile"
+                  className="rounded-xl border border-indigo-400/30 bg-indigo-500/10 px-4 py-2 text-center text-sm font-bold text-indigo-200 transition hover:border-indigo-400/60 hover:bg-indigo-500/20"
+                >
+                  Edit Profile
+                </a>
+              </div>
 
-  <div className="mt-6 space-y-5">
+              <div className="mt-6 space-y-5">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Email
@@ -556,6 +585,11 @@ if (!user) {
                 </div>
               </div>
 
+              <p className="mt-6 text-sm leading-relaxed text-slate-400">
+                Only skills required for the selected role are included in this
+                match score.
+              </p>
+
               <div className="mt-8 grid gap-6 lg:grid-cols-2">
                 <div>
                   <h3 className="text-lg font-black text-emerald-300">
@@ -606,22 +640,20 @@ if (!user) {
 
               <div className="mt-8 rounded-2xl border border-white/10 bg-slate-950/50 p-5">
                 <h3 className="text-lg font-black text-white">
-                  Priority Learning Recommendation
+                  Priority Skill Recommendations
                 </h3>
 
                 <div className="mt-4 space-y-3">
-                  {getRecommendations(selectedAnalysis.recommendations).length ? (
-                    getRecommendations(selectedAnalysis.recommendations).map(
-                      (recommendation) => (
-                        <p
-                          key={recommendation}
-                          className="flex gap-3 text-sm leading-relaxed text-slate-300"
-                        >
-                          <span className="text-cyan-300">•</span>
-                          {recommendation}
-                        </p>
-                      )
-                    )
+                  {selectedRecommendations.length ? (
+                    selectedRecommendations.map((recommendation) => (
+                      <p
+                        key={recommendation}
+                        className="flex gap-3 text-sm leading-relaxed text-slate-300"
+                      >
+                        <span className="text-cyan-300">•</span>
+                        {recommendation}
+                      </p>
+                    ))
                   ) : (
                     <p className="text-sm text-slate-500">
                       No recommendations found for this analysis.
