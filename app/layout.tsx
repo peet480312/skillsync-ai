@@ -10,6 +10,8 @@ const inter = Inter({
 });
 
 const siteUrl = "https://skillsync-ai-henna.vercel.app";
+const googleVerificationCode =
+  "IW5t3QjgyVLmohM9Y-lUF-ZFNJbobU5mz7xTLZcmCcY";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -23,7 +25,7 @@ export const metadata: Metadata = {
     "SkillSync AI is a career match portfolio project by Nontaphat Petgorn, a Computer Engineering and Artificial Intelligence student at Walailak University. It analyzes selected skills, weighted career match scores, missing skills, and learning priorities for internship and entry-level opportunities.",
 
   verification: {
-    google: "IW5t3QjgyVLmohM9Y-lUF-ZFNJbobU5mz7xTLZcmCcY",
+    google: googleVerificationCode,
   },
 
   keywords: [
@@ -112,6 +114,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={inter.variable}>
+      <head>
+        <meta
+          name="google-site-verification"
+          content={googleVerificationCode}
+        />
+      </head>
+
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">
         {children}
         {process.env.NODE_ENV === "production" && <Analytics />}
