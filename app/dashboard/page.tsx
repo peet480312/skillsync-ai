@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
+import { clearSkillProfile } from "@/lib/skillProfileStorage";
 
 type AnalysisRecord = {
   id: string;
@@ -36,13 +37,13 @@ function getRecommendations(value: unknown) {
 
   return value.filter(
     (recommendation): recommendation is string =>
-      typeof recommendation === "string"
+      typeof recommendation === "string",
   );
 }
 
 function formatRecommendation(recommendation: string) {
   const learnMatch = recommendation.match(
-    /^Learn (.+?) first because it contributes (\d+) points toward the (.+?) role\.$/
+    /^Learn (.+?) first because it contributes (\d+) points toward the (.+?) role\.$/,
   );
 
   if (learnMatch) {
@@ -52,7 +53,7 @@ function formatRecommendation(recommendation: string) {
   }
 
   const startMatch = recommendation.match(
-    /^Start with (.+?) because it contributes (\d+) points toward this role\.$/
+    /^Start with (.+?) because it contributes (\d+) points toward this role\.$/,
   );
 
   if (startMatch) {
@@ -95,7 +96,7 @@ export default function DashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [deletingAnalysisId, setDeletingAnalysisId] = useState<string | null>(
-    null
+    null,
   );
 
   const [message, setMessage] = useState("");
@@ -125,7 +126,7 @@ export default function DashboardPage() {
           supabase
             .from("skill_analyses")
             .select(
-              "id, selected_skills, target_role, match_score, matched_skills, missing_skills, recommendations, created_at"
+              "id, selected_skills, target_role, match_score, matched_skills, missing_skills, recommendations, created_at",
             )
             .eq("user_id", user.id)
             .order("created_at", { ascending: false }),
@@ -148,7 +149,7 @@ export default function DashboardPage() {
         setErrorMessage(
           error instanceof Error
             ? error.message
-            : "Unable to load your dashboard data."
+            : "Unable to load your dashboard data.",
         );
       } finally {
         setIsLoading(false);
@@ -183,7 +184,7 @@ export default function DashboardPage() {
         description: "Current career direction",
       },
     ],
-    [analyses.length, latestAnalysis, profile]
+    [analyses.length, latestAnalysis, profile],
   );
 
   const selectedRecommendations = useMemo(() => {
@@ -192,7 +193,7 @@ export default function DashboardPage() {
     }
 
     return getRecommendations(selectedAnalysis.recommendations).map(
-      formatRecommendation
+      formatRecommendation,
     );
   }, [selectedAnalysis]);
 
@@ -208,20 +209,20 @@ export default function DashboardPage() {
         throw error;
       }
 
-      router.push("/login");
-      router.refresh();
+      clearSkillProfile();
+
+      window.location.href = "/login";
     } catch (error) {
       setErrorMessage(
-        error instanceof Error ? error.message : "Unable to sign out."
+        error instanceof Error ? error.message : "Unable to sign out.",
       );
-    } finally {
       setIsSigningOut(false);
     }
   }
 
   async function handleDeleteAnalysis(analysisId: string) {
     const analysisToDelete = analyses.find(
-      (analysis) => analysis.id === analysisId
+      (analysis) => analysis.id === analysisId,
     );
 
     if (!analysisToDelete) {
@@ -229,7 +230,7 @@ export default function DashboardPage() {
     }
 
     const confirmed = window.confirm(
-      `Delete this ${formatRole(analysisToDelete.target_role)} analysis permanently?`
+      `Delete this ${formatRole(analysisToDelete.target_role)} analysis permanently?`,
     );
 
     if (!confirmed) {
@@ -263,7 +264,7 @@ export default function DashboardPage() {
       }
 
       const nextAnalyses = analyses.filter(
-        (analysis) => analysis.id !== analysisId
+        (analysis) => analysis.id !== analysisId,
       );
 
       setAnalyses(nextAnalyses);
@@ -277,7 +278,7 @@ export default function DashboardPage() {
       setErrorMessage(
         error instanceof Error
           ? error.message
-          : "Unable to delete this analysis."
+          : "Unable to delete this analysis.",
       );
     } finally {
       setDeletingAnalysisId(null);
@@ -349,7 +350,8 @@ export default function DashboardPage() {
               </h1>
 
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-400">
-                Review your saved skill profile, compare past analyses, and identify the missing skills with the highest score contribution.
+                Review your saved skill profile, compare past analyses, and
+                identify the missing skills with the highest score contribution.
               </p>
             </div>
 

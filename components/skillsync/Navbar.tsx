@@ -3,12 +3,10 @@
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
+import { clearSkillProfile } from "@/lib/skillProfileStorage";
 
 export default function Navbar() {
-  const router = useRouter();
-
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -87,18 +85,18 @@ export default function Navbar() {
         throw error;
       }
 
+      clearSkillProfile();
       setUser(null);
       closeMobileMenu();
 
-      router.replace("/");
-      router.refresh();
+      window.location.href = "/";
     } catch (error) {
       window.alert(
         error instanceof Error
           ? error.message
           : "Unable to sign out. Please try again.",
       );
-    } finally {
+
       setIsSigningOut(false);
     }
   }
@@ -176,6 +174,7 @@ export default function Navbar() {
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
+              aria-hidden="true"
             >
               {isMenuOpen ? (
                 <path
