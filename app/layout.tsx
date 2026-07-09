@@ -22,6 +22,10 @@ export const metadata: Metadata = {
   description:
     "SkillSync AI is a career match portfolio project by Nontaphat Petgorn, a Computer Engineering and Artificial Intelligence student at Walailak University. It analyzes selected skills, weighted career match scores, missing skills, and learning priorities for internship and entry-level opportunities.",
 
+  verification: {
+    google: "IW5t3QjgyVLmohM9Y-lUF-ZFNJbobU5mz7xTLZcmCcY",
+  },
+
   keywords: [
     "Nontaphat Petgorn",
     "Nontaphat",
