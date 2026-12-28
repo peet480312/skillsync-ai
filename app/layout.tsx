@@ -10,6 +10,7 @@ const inter = Inter({
 });
 
 const siteUrl = "https://skillsync-ai-henna.vercel.app";
+
 const googleVerificationCode =
   "IW5t3QjgyVLmohM9Y-lUF-ZFNJbobU5mz7xTLZcmCcY";
 
@@ -113,7 +114,11 @@ export default function RootLayout({
   children: ReactNode;
 }>) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html
+      lang="en"
+      className={inter.variable}
+      data-scroll-behavior="smooth"
+    >
       <head>
         <meta
           name="google-site-verification"

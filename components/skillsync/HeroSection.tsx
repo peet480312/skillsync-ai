@@ -1,4 +1,4 @@
-import { careerRoles } from "@/data/careerRoles";
+import { careerRoles, availableSkills } from "@/data/careerRoles";
 import {
   calculateWeightedMatch,
   getMatchStatus,
@@ -11,13 +11,14 @@ type HeroSectionProps = {
   } | null;
 };
 
+// Automatically update statistics from careerRoles.ts
 const projectStats = [
   {
-    value: "3",
+    value: careerRoles.length.toString(),
     label: "Career Paths",
   },
   {
-    value: "16",
+    value: availableSkills.length.toString(),
     label: "Skill Tags",
   },
   {
@@ -61,7 +62,7 @@ export default function HeroSection({ analysis }: HeroSectionProps) {
 
           <h1 className="max-w-3xl text-4xl font-black leading-[1.05] tracking-tight text-white sm:text-5xl md:text-6xl lg:text-6xl xl:text-7xl">
             Discover Your{" "}
-            <span className="bg-gradient-to-r from-indigo-400 via-blue-400 to-cyan-300 bg-clip-text text-transparent">
+            <span className="bg-linear-to-r from-indigo-400 via-blue-400 to-cyan-300 bg-clip-text text-transparent">
               Career Matches
             </span>
           </h1>
@@ -74,7 +75,7 @@ export default function HeroSection({ analysis }: HeroSectionProps) {
           <div className="mt-6 flex flex-col gap-4 sm:flex-row">
             <a
               href="#skill-form"
-              className="rounded-2xl bg-gradient-to-r from-indigo-500 to-blue-500 px-7 py-4 text-center text-base font-bold text-white shadow-[0_18px_45px_rgba(99,102,241,0.35)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_55px_rgba(99,102,241,0.5)]"
+              className="rounded-2xl bg-linear-to-r from-indigo-500 to-blue-500 px-7 py-4 text-center text-base font-bold text-white shadow-[0_18px_45px_rgba(99,102,241,0.35)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_55px_rgba(99,102,241,0.5)]"
             >
               {analysis ? "Update My Skills" : "Start Skill Analysis →"}
             </a>
@@ -89,6 +90,7 @@ export default function HeroSection({ analysis }: HeroSectionProps) {
             )}
           </div>
 
+          {/* Dynamic Project Statistics */}
           <div className="mt-7 grid max-w-xl grid-cols-2 gap-4 border-t border-white/10 pt-5 sm:grid-cols-3 sm:gap-5">
             {projectStats.map((stat) => (
               <div key={stat.label}>
@@ -96,7 +98,9 @@ export default function HeroSection({ analysis }: HeroSectionProps) {
                   {stat.value}
                 </p>
 
-                <p className="mt-1 text-sm text-slate-500">{stat.label}</p>
+                <p className="mt-1 text-sm text-slate-500">
+                  {stat.label}
+                </p>
               </div>
             ))}
           </div>
@@ -116,7 +120,7 @@ export default function HeroSection({ analysis }: HeroSectionProps) {
             <div className="mb-6 flex items-center gap-4">
               <div
                 title="Weighted Match Score"
-                className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-400 text-sm font-black text-white"
+                className="flex h-14 w-14 items-center justify-center rounded-2xl bg-linear-to-br from-blue-500 to-cyan-400 text-sm font-black text-white"
               >
                 Score
               </div>
@@ -137,7 +141,7 @@ export default function HeroSection({ analysis }: HeroSectionProps) {
             </div>
 
             {!analysis ? (
-              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center">
+              <div className="rounded-2xl border border-white/10 bg-white/3 p-6 text-center">
                 <h4 className="text-xl font-bold text-white">
                   Your Match Results Will Appear Here
                 </h4>
@@ -161,7 +165,7 @@ export default function HeroSection({ analysis }: HeroSectionProps) {
                     <a
                       key={role.id}
                       href="#preview"
-                      className="block rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/30 hover:bg-cyan-400/[0.05] md:p-5"
+                      className="block rounded-2xl border border-white/10 bg-white/3 p-4 transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/30 hover:bg-cyan-400/5 md:p-5"
                     >
                       <div className="flex items-start justify-between gap-4">
                         <div>
@@ -204,7 +208,7 @@ export default function HeroSection({ analysis }: HeroSectionProps) {
 
                       <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-900">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-indigo-400 to-cyan-400"
+                          className="h-full rounded-full bg-linear-to-r from-indigo-400 to-cyan-400"
                           style={{ width: `${result.percentage}%` }}
                         />
                       </div>
