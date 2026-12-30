@@ -180,6 +180,8 @@ export default function LoginPage() {
                 </span>
 
                 <input
+                  id="login-full-name"
+                  name="fullName"
                   type="text"
                   value={fullName}
                   onChange={(event) => setFullName(event.target.value)}
@@ -197,6 +199,8 @@ export default function LoginPage() {
               </span>
 
               <input
+                id="login-email"
+                name="email"
                 type="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
@@ -226,6 +230,8 @@ export default function LoginPage() {
                 </div>
 
                 <input
+                  id="login-password"
+                  name="password"
                   type="password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}

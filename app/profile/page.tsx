@@ -740,6 +740,8 @@ export default function ProfilePage() {
                   </span>
 
                   <input
+                    id="edit-profile-name"
+                    name="fullName"
                     type="text"
                     value={fullName}
                     onChange={(event) =>
@@ -761,8 +763,11 @@ export default function ProfilePage() {
                   </span>
 
                   <input
+                    id="edit-profile-email"
+                    name="email"
                     type="email"
                     value={email}
+                    autoComplete="off"
                     readOnly
                     className="w-full cursor-not-allowed rounded-xl border border-white/10 bg-slate-950/60 px-4 py-3 text-sm text-slate-400 outline-none"
                   />

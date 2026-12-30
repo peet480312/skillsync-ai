@@ -153,6 +153,8 @@ export default function ResetPasswordPage() {
               </span>
 
               <input
+                id="reset-new-password"
+                name="password"
                 type="password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
@@ -171,6 +173,8 @@ export default function ResetPasswordPage() {
               </span>
 
               <input
+                id="reset-confirm-password"
+                name="confirmPassword"
                 type="password"
                 value={confirmPassword}
                 onChange={(event) => setConfirmPassword(event.target.value)}
